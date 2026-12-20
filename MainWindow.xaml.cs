@@ -1,4 +1,4 @@
-﻿using HtmlAgilityPack;                      // Подключение библиотеки HtmlAgilityPack для парсинга HTML-документов
+using HtmlAgilityPack;                      // Подключение библиотеки HtmlAgilityPack для парсинга HTML-документов
 using System.Collections.ObjectModel;       // Подключение ObservableCollection для привязки данных к TreeView
 using System.Net;                           // Подключение типов сетевых протоколов (HttpStatusCode и др.)
 using System.Net.Http;                      // Подключение HttpClient для выполнения HTTP-запросов
@@ -12,7 +12,11 @@ namespace LinkTree                          // Объявление простр
     public partial class MainWindow : Window // Объявление частичного класса главного окна, наследующего Window
     {
         // Статический экземпляр HttpClient, используемый для всех HTTP-запросов приложения
-        private static readonly HttpClient _httpClient = new HttpClient();
+        private static readonly HttpClient _httpClient = new HttpClient(new HttpClientHandler
+        {
+            // Игнорирование ошибки проверки SSL-сертификатов (включая сертификаты Минцифры и самоподписанные)
+            ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+        });
 
         // Множество уже добавленных в дерево URL с регистронезависимым сравнением для предотвращения зацикливания
         private HashSet<string> _discoveredUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -23,14 +27,19 @@ namespace LinkTree                          // Объявление простр
         // Конструктор главного окна
         public MainWindow()
         {
-            // Инициализация компонентов интерфейса, описанных в XAML
             InitializeComponent();
-
-            // Регистрация провайдера кодировок для поддержки устаревших кодовых страниц (например, windows-1251)
             System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
-            // Добавление заголовка User-Agent для имитации браузера и обхода простых блокировок
-            _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+            // Разрешаем TLS 1.2 и TLS 1.3
+            System.Net.ServicePointManager.SecurityProtocol =
+                System.Net.SecurityProtocolType.Tls12 | System.Net.SecurityProtocolType.Tls13;
+
+            // Добавляем полные заголовки, как у обычного браузера
+            _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+            _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+            _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Language", "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7");
         }
 
         // Обработчик нажатия правой кнопки мыши на элементе дерева
