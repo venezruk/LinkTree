@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:LinkTree"
         mc:Ignorable="d"
+        Icon="/ProgramIcon.ico"
         Title="Сканер внутренних ссылок" Height="450" Width="800">
     <!-- Корневая сетка окна с отступами -->
     <Grid Margin="10">
