@@ -1,0 +1,52 @@
+﻿<Window x:Class="LinkTree.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:LinkTree"
+        mc:Ignorable="d"
+        Title="Сканер внутренних ссылок" Height="450" Width="800">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель настроек -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="URL:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox x:Name="TxtUrl" Text="https://example.com" Width="280" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+            <TextBlock Text="Глубина:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox x:Name="TxtDepth" Text="2" Width="40" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+            <TextBlock Text="Таймаут (сек):" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox x:Name="TxtTimeout" Text="5" Width="40" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+            <Button x:Name="BtnStart" Content="Старт" Width="90" Click="BtnStart_Click"/>
+        </StackPanel>
+
+        <!-- Дерево ссылок со статусами -->
+        <TreeView x:Name="LinksTreeView" 
+          PreviewKeyDown="LinksTreeView_PreviewKeyDown"
+          PreviewMouseRightButtonDown="LinksTreeView_PreviewMouseRightButtonDown"
+          Grid.Row="1">
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate DataType="{x:Type local:LinkNode}" ItemsSource="{Binding Children}">
+                    <StackPanel Orientation="Horizontal" Margin="2" Background="Transparent">
+                        <!-- Контекстное меню по правой кнопке мыши -->
+                        <StackPanel.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Копировать URL" Click="CopyUrlMenuItem_Click" InputGestureText="Ctrl+C"/>
+                                <MenuItem Header="Копировать статус и URL" Click="CopyFullLineMenuItem_Click"/>
+                            </ContextMenu>
+                        </StackPanel.ContextMenu>
+
+                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontWeight="Bold" Width="220"/>
+                        <TextBlock Text="{Binding Url}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </Grid>
+</Window>
